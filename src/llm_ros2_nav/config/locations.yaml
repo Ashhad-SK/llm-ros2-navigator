@@ -1,0 +1,49 @@
+map_frame: "map"
+
+# Aligned with amr-nav2-gazebo's 12 m x 10 m warehouse (with 0.5 m wall margin).
+bounds:
+  x_min: -5.5
+  x_max: 5.5
+  y_min: -4.5
+  y_max: 4.5
+
+max_wait_sec: 60.0
+max_steps: 15
+
+locations:
+  home:
+    x: 0.0
+    y: 0.0
+    yaw: 0.0
+    description: "Robot start position and charging dock"
+    aliases: ["origin", "start", "base", "dock"]
+  kitchen:
+    x: 2.5
+    y: 0.0
+    yaw: 0.0
+    description: "Kitchen pantry area"
+    aliases: ["pantry", "breakroom"]
+  loading_dock:
+    x: 4.5
+    y: 1.5
+    yaw: 1.57
+    description: "East loading bay"
+    aliases: ["loading", "bay", "shipping"]
+  south_aisle:
+    x: 4.5
+    y: -3.5
+    yaw: 3.14
+    description: "South storage aisle"
+    aliases: ["storage", "warehouse_south"]
+  inspection_zone:
+    x: 0.0
+    y: -1.5
+    yaw: 3.14
+    description: "Inspection checkpoint"
+    aliases: ["checkpoint", "station"]
+  north_aisle:
+    x: -2.0
+    y: 1.5
+    yaw: 1.57
+    description: "North storage aisle"
+    aliases: ["aisle_north"]
