@@ -15,16 +15,19 @@ from .validator import validate_plan
 
 def find_default_locations() -> Path:
     """Locate locations.yaml from the installed ROS 2 package share or local source tree."""
+    fallback = Path(__file__).resolve().parent.parent / 'config' / 'locations.yaml'
     try:
         from ament_index_python.packages import PackageNotFoundError, get_package_share_directory
-
+    except ImportError:
+        return fallback
+    try:
         share = get_package_share_directory('llm_ros2_nav')
         candidate = Path(share) / 'config' / 'locations.yaml'
         if candidate.is_file():
             return candidate
-    except (ImportError, PackageNotFoundError):
+    except PackageNotFoundError:
         pass
-    return Path(__file__).resolve().parent.parent / 'config' / 'locations.yaml'
+    return fallback
 
 
 def _run_once(planner: LLMPlanner, registry: LocationRegistry, command: str) -> int:
