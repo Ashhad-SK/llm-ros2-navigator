@@ -11,7 +11,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             ros-jazzy-nav2-simple-commander python3-colcon-common-extensions \
-            python3-pytest python3-yaml
+            python3-pytest python3-yaml python3-matplotlib
       - name: Build and test
         shell: bash
         run: |
@@ -21,4 +21,5 @@ jobs:
           pytest src/llm_ros2_nav/test -v
           python3 -m py_compile src/llm_ros2_nav/launch/*.py src/llm_ros2_nav/llm_ros2_nav/*.py
           python3 -c "import yaml; yaml.safe_load(open('src/llm_ros2_nav/config/locations.yaml')); print('yaml ok')"
-          ros2 run llm_ros2_nav nl_cli --offline --command "go to the kitchen, wait 3 seconds, and come back"
+          ros2 run llm_ros2_nav nl_cli --offline --command "go to the kitchen, wait 3 seconds, and come back" --plot /tmp/nav_plan_demo.png
+          test -f /tmp/nav_plan_demo.png

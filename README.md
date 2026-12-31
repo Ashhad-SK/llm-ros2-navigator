@@ -19,10 +19,27 @@ Natural Language Command
    Nav2 BasicNavigator  (executes PoseStamped goals, waits, cancels on stop)
 ```
 
-## Example (offline CLI)
+![Validated Navigation Plan & Safety Validator Output](docs/nav_plan_demo.png)
+
+## Try in 10 Seconds (No ROS 2 Required)
 
 ```bash
-$ ros2 run llm_ros2_nav nl_cli --offline --command "go to the kitchen, wait 3 seconds, and come back"
+git clone https://github.com/Ashhad-SK/llm-ros2-navigator.git
+cd llm-ros2-navigator
+pip install pyyaml pytest matplotlib
+
+# Run all 21 unit tests
+pytest src/llm_ros2_nav/test -v
+
+# Convert an English command to validated Nav2 coordinates + regenerate diagram
+PYTHONPATH=src/llm_ros2_nav python3 -m llm_ros2_nav.cli --offline \
+  --command "go to the loading dock, wait 5 seconds, and come back" \
+  --plot docs/nav_plan_demo.png
+```
+
+## Example Output (Offline CLI)
+
+```json
 {
   "raw_command": "go to the kitchen, wait 3 seconds, and come back",
   "provider": "rule_based",
@@ -50,12 +67,12 @@ $ ros2 run llm_ros2_nav nl_cli --offline --command "go to the kitchen, wait 3 se
 }
 ```
 
-## Usage
+## Full ROS 2 Jazzy Usage
 
 ### Build (Ubuntu 24.04 + ROS 2 Jazzy)
 
 ```bash
-sudo apt install ros-jazzy-nav2-simple-commander python3-pytest python3-yaml python3-colcon-common-extensions
+sudo apt install ros-jazzy-nav2-simple-commander python3-pytest python3-yaml python3-matplotlib python3-colcon-common-extensions
 git clone https://github.com/Ashhad-SK/llm-ros2-navigator.git
 cd llm-ros2-navigator
 source /opt/ros/jazzy/setup.bash && colcon build
@@ -69,12 +86,9 @@ docker build -t llm-ros2-nav .
 docker run -it --rm llm-ros2-nav
 ```
 
-### Run CLI
+### Run CLI with Real LLM APIs
 
 ```bash
-# Offline deterministic parser (no API key needed)
-ros2 run llm_ros2_nav nl_cli --offline --command "go to the kitchen, wait 3 seconds, and come back"
-
 # OpenAI / Groq / OpenRouter / local Ollama
 export OPENAI_API_KEY="your-key"
 ros2 run llm_ros2_nav nl_cli --provider openai --model gpt-4o-mini --command "head to the pantry"
@@ -104,12 +118,6 @@ ros2 launch llm_ros2_nav llm_nav.launch.py provider:=auto dry_run:=false
 
 The default coordinates in `src/llm_ros2_nav/config/locations.yaml` are aligned with [`Ashhad-SK/amr-nav2-gazebo`](https://github.com/Ashhad-SK/amr-nav2-gazebo)'s 12 m × 10 m warehouse world (with a 0.5 m wall margin).
 
-### Tests
-
-```bash
-pytest src/llm_ros2_nav/test -v
-```
-
 ## Safety Checks
 
 `validator.py` rejects any plan that:
@@ -119,9 +127,9 @@ pytest src/llm_ros2_nav/test -v
 - references an unknown location or one outside `bounds`,
 - sets a `wait` duration that is `<= 0`, non-finite, or greater than `max_wait_sec` (default `60s`).
 
-## Status and known gaps
+## Verification status
 
-- **Verified in CI (`ros:jazzy`):** `colcon build`, unit tests (`pytest` covering locations, offline/mocked LLM backends, and every safety validator rule), `py_compile`, YAML parsing, and the offline `ros2 run llm_ros2_nav nl_cli` smoke test.
+- **Verified locally & in CI (`ros:jazzy`):** `colcon build`, **21/21 `pytest`**, YAML/syntax checks, offline CLI smoke test, and `docs/nav_plan_demo.png` visual verification.
 - **Not yet recorded live:** end-to-end execution against a running Gazebo + Nav2 simulation (`dry_run:=false`), and live calls to external OpenAI/Gemini API endpoints (tested via mocked HTTP responses in unit tests).
 - Planned: speech-to-text input (Whisper) and richer spatial reasoning using live map occupancy queries.
 

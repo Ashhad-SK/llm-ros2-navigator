@@ -30,7 +30,12 @@ def find_default_locations() -> Path:
     return fallback
 
 
-def _run_once(planner: LLMPlanner, registry: LocationRegistry, command: str) -> int:
+def _run_once(
+    planner: LLMPlanner,
+    registry: LocationRegistry,
+    command: str,
+    plot_path: str = '',
+) -> int:
     try:
         raw_plan = planner.plan(command)
         validated = validate_plan(raw_plan, registry)
@@ -40,6 +45,17 @@ def _run_once(planner: LLMPlanner, registry: LocationRegistry, command: str) -> 
     except Exception as exc:  # noqa: BLE001
         print(json.dumps({'status': 'error', 'error': str(exc)}, indent=2), file=sys.stderr)
         return 1
+
+    if plot_path:
+        from .plotter import plot_plan_demo
+
+        rejected_samples: list[tuple[str, str]] = []
+        for bad_cmd in ('go to the rooftop', 'wait 500 seconds', 'go to kitchen and stop'):
+            try:
+                validate_plan(planner.plan(bad_cmd), registry)
+            except PlanValidationError as exc:
+                rejected_samples.append((bad_cmd, str(exc)))
+        plot_plan_demo(registry, validated, rejected_samples, plot_path)
 
     print(json.dumps(validated.to_dict(), indent=2))
     return 0
@@ -75,6 +91,11 @@ def build_parser() -> argparse.ArgumentParser:
         default='',
         help='Run a single command and exit. If omitted, starts an interactive prompt.',
     )
+    parser.add_argument(
+        '--plot',
+        default='',
+        help='Optional PNG path to render the validated plan and safety-rejection diagram.',
+    )
     return parser
 
 
@@ -87,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     planner = LLMPlanner(registry, backend)
 
     if args.command:
-        return _run_once(planner, registry, args.command)
+        return _run_once(planner, registry, args.command, plot_path=args.plot)
 
     print(f'llm-ros2-navigator CLI (provider={backend.name}). Type "quit" to exit.')
     while True:
